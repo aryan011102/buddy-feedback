@@ -88,10 +88,12 @@
       transition: all 0.15s ease;
     }
     .priority button:hover { border-color: var(--border-strong); }
-    .priority button.active { color: #FFFFFF; transform: translateY(-1px); }
-    .priority button[data-tone="p0"].active { background: #BC1010; border-color: #BC1010; }
-    .priority button[data-tone="p1"].active { background: #E08600; border-color: #E08600; }
-    .priority button[data-tone="p2"].active { background: #1E1E1E; border-color: #1E1E1E; }
+    .priority button.active {
+      color: #FFFFFF;
+      background: #1E1E1E;
+      border-color: #1E1E1E;
+      transform: translateY(-1px);
+    }
     button.submit {
       width: 100%;
       margin-top: 26px;
