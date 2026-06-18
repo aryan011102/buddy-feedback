@@ -1,0 +1,10 @@
+{
+  "name": "buddy-feedback",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Product feedback page for Buddy that relays submissions to Notion.",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  }
+}

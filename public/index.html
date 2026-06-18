@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buddy · Product Feedback</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Buddy brand palette (from BuddyUI app_colors.dart) */
+      --bg: #FFFFFF;
+      --card: #F6DDE1;         /* primaryPink card */
+      --border: #F0CDD3;       /* slightly deeper pink for input borders */
+      --border-strong: #E769CE;
+      --text: #1E1E1E;         /* primaryDark */
+      --heading: #555555;      /* textHeading */
+      --muted: #8793A1;        /* textTertiary */
+      --dark: #1E1E1E;         /* primary button bg */
+      --on-dark: #F6DDE1;      /* primary button text */
+      --yellow: #F6D307;
+      --blue: #64BDFF;
+      --violet: #8D8DFF;
+      --ok: #2E7D32;
+      --err: #BC1010;          /* AppColors.error */
+      --err-bg: #FFEBEE;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Rethink Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 32px;
+    }
+    .logo {
+      display: block;
+      height: 34px;
+      width: auto;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 30px; font-weight: 800; color: var(--heading); letter-spacing: -0.01em; }
+    p.sub { margin: 0 0 24px; color: var(--muted); font-size: 15px; font-weight: 500; }
+    label { display: block; font-size: 14px; font-weight: 600; margin: 18px 0 7px; color: var(--text); }
+    label span { color: var(--muted); font-weight: 500; }
+    input, textarea, select {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 13px 15px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 500;
+      transition: border-color 0.15s ease;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+    textarea { resize: vertical; min-height: 120px; }
+    .priority { display: flex; gap: 8px; margin-top: 6px; }
+    .priority button {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 11px 0;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .priority button:hover { border-color: var(--border-strong); }
+    .priority button.active { color: #FFFFFF; transform: translateY(-1px); }
+    .priority button[data-tone="p0"].active { background: #BC1010; border-color: #BC1010; }
+    .priority button[data-tone="p1"].active { background: #E08600; border-color: #E08600; }
+    .priority button[data-tone="p2"].active { background: #1E1E1E; border-color: #1E1E1E; }
+    button.submit {
+      width: 100%;
+      margin-top: 26px;
+      background: var(--dark);
+      border: none;
+      border-radius: 20px;
+      color: var(--on-dark);
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    button.submit:hover { opacity: 0.9; }
+    button.submit:disabled { opacity: 0.5; cursor: default; }
+    .status { margin-top: 16px; font-size: 14px; font-weight: 600; text-align: center; min-height: 20px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+    input[type="file"] { padding: 11px; font-size: 13px; color: var(--muted); }
+    input[type="file"]::file-selector-button {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      border: 2px solid var(--border);
+      background: rgba(246,221,225,0.35);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-right: 12px;
+      cursor: pointer;
+    }
+    #image-preview img { margin-top: 10px; max-height: 140px; border-radius: 12px; border: 2px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="/buddy-logo.png" alt="Buddy" />
+    <h1>Log feedback</h1>
+    <p class="sub">Report a bug, request a feature, or flag an improvement. Goes straight to Notion.</p>
+
+    <form id="feedback-form">
+      <div class="row">
+        <div>
+          <label for="version">App version</label>
+          <input type="text" id="version" name="version" placeholder="e.g. 1.0.1+3" />
+        </div>
+        <div>
+          <label for="device">Device</label>
+          <select id="device" name="device">
+            <option value="iOS">iOS</option>
+            <option value="Android">Android</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="Bug">Bug</option>
+        <option value="Feature request">Feature request</option>
+        <option value="Improvement">Improvement</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="feature">Feature</label>
+      <select id="feature" name="feature">
+        <option value="Nudge">Nudge</option>
+        <option value="Onboarding">Onboarding</option>
+        <option value="Profile">Profile</option>
+        <option value="Events">Events</option>
+        <option value="Chats">Chats</option>
+        <option value="Communities">Communities</option>
+        <option value="Groups">Groups</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Priority</label>
+      <div class="priority" id="priority">
+        <button type="button" data-value="P0" data-tone="p0">P0 · Critical</button>
+        <button type="button" data-value="P1" data-tone="p1">P1 · High</button>
+        <button type="button" data-value="P2" data-tone="p2">P2 · Low</button>
+      </div>
+
+      <label for="reporter">Reported by <span>(optional)</span></label>
+      <input type="text" id="reporter" name="reporter" placeholder="Your name" autocomplete="name" />
+
+      <label for="message">Description</label>
+      <textarea id="message" name="message" required placeholder="What happened? Steps to reproduce, what you expected, what you saw."></textarea>
+
+      <label for="screenshot">Screenshot <span style="color:var(--muted)">(optional)</span></label>
+      <input type="file" id="screenshot" name="screenshot" accept="image/*" />
+      <div id="image-preview"></div>
+
+      <button type="submit" class="submit" id="submit-btn">Send feedback</button>
+      <div class="status" id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    let priority = 'P1';
+    const priorityEl = document.getElementById('priority');
+    function applyPriority() {
+      [...priorityEl.children].forEach(b => b.classList.toggle('active', b.dataset.value === priority));
+    }
+    priorityEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-value]');
+      if (!btn) return;
+      priority = btn.dataset.value;
+      applyPriority();
+    });
+    applyPriority();
+
+    // Resize/compress the chosen image in-browser so the request stays well
+    // under Vercel's ~4.5 MB body limit. Returns a base64 data URL, or null.
+    let imageDataUrl = null;
+    const fileInput = document.getElementById('screenshot');
+    const previewEl = document.getElementById('image-preview');
+
+    fileInput.addEventListener('change', async () => {
+      previewEl.innerHTML = '';
+      imageDataUrl = null;
+      const file = fileInput.files[0];
+      if (!file) return;
+      try {
+        imageDataUrl = await resizeImage(file, 1600, 0.8);
+        const img = document.createElement('img');
+        img.src = imageDataUrl;
+        previewEl.appendChild(img);
+      } catch (err) {
+        statusEl.className = 'status err';
+        statusEl.textContent = "Couldn't read that image.";
+      }
+    });
+
+    function resizeImage(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const scale = maxDim / Math.max(width, height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const form = document.getElementById('feedback-form');
+    const statusEl = document.getElementById('status');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.className = 'status';
+      statusEl.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      const payload = {
+        version: form.version.value.trim(),
+        device: form.device.value,
+        category: form.category.value,
+        feature: form.feature.value,
+        priority,
+        reporter: form.reporter.value.trim(),
+        message: form.message.value.trim(),
+        image: imageDataUrl,
+      };
+
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Something went wrong.');
+        }
+        form.reset();
+        priority = 'P1';
+        applyPriority();
+        imageDataUrl = null;
+        previewEl.innerHTML = '';
+        statusEl.className = 'status ok';
+        statusEl.textContent = 'Thanks! Your feedback was sent. 🎉';
+      } catch (err) {
+        statusEl.className = 'status err';
+        statusEl.textContent = err.message || 'Failed to send. Please try again.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send feedback';
+      }
+    });
+  </script>
+</body>
+</html>
